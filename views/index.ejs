@@ -5,13 +5,11 @@
     <title>Jule kalenderen</title>
     <link rel="stylesheet" href="/css/style.css">
     
-    <script src="/app.js"></script>
-    <script src="/quiz.js"></script>
+    
     
 
-  <%- include("./partials/nav.ejs") %>
     <script src="https://app.embed.im/snow.js" defer></script>
-
+    
 </head>
 
 <h1>Bleikers Digitale Jule kalender</h1>
@@ -23,9 +21,10 @@
 
 
 <body>
+    <%- include("./partials/nav.ejs") %>
     <div class="jule-Kal">
         <% for (let day = 1; day <= 24; day++) {%>
-        <button class="julBox" aria-label="Luke <% day %>" onclick="window.location.href='/pop/<%= day %>'">
+        <button class="julBox" aria-label="Luke <%= day %>" onclick="window.location.href='/pop/<%= day %>'">
             <p><%=day%></p>
         </button>
        <% }%>
