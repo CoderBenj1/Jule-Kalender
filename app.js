@@ -2,22 +2,29 @@ console.log("app.js version 3 loading");
 
 const express = require("express");
 const mongoose = require("mongoose");
+const ejs = require("ejs")
 
 
 const app = express();
 const PORT = 3000;
 const uri = 'mongodb://localhost:27017/julekalender';
 
+
+
+let quizzes, answers;
+let questions;
 app.use(express.static('public'));
+
+app.get("/", async (req, res) => {
+    
+    res.render("index")
+})
 
 app.set("view engine", "ejs")
 
 app.use(express.urlencoded({extended: true}));
 
 app.use(express.static("public"))
-
-
-let quizzes, answers;
 
 function toEmbedUrl(url) {
   const id = new URL(url).searchParams.get("v");
@@ -44,16 +51,11 @@ app.get("/pop/:id", async (req, res) => {
   }
 
   try {
-    const question = await getQuestion(id);
-    if (!question) return res.status(404).send("Fant ikke luken")
-
-        const { correct_answer, accepted, ...safe} = question;
-        res.render("pop", {
-            day: id,
-            q: safe,
-            embedUrl: safe.video_.url ? toEmbedUrl(safe.video_url) : "",
-            resul: null,
-        })
+    // const question = await getQuestion(id);
+    const question = questions[id-1];
+    if (!question) res.status(500).send("noe gikk galt");
+        console.log(question);
+        res.render("pop", {question: {...question}});
   } catch (error) {
     console.error(error);
     res.status(500).send("noe gikk galt!");
@@ -66,10 +68,12 @@ app.get("/pop/:id", async (req, res) => {
 
 
 async function start() {
-    await mongoose.connect(process.env.MONGODB_URI);
-    quizzes = mongoose.connection.db.collection("quizzes");
-    answers = mongoose.connection.db.collection("answers");
-    
+    await mongoose.connect(uri);
+    quizzes = await mongoose.connection.db
+        .collection("quizzes")
+        .find({})
+        .toArray();
+    questions = quizzes[0].questions;
 }
 
 
@@ -77,10 +81,7 @@ async function start() {
 
 
 
-app.get("/", async (req, res) => {
-    
-    res.render("index")
-})
+
 
 app.get("/info", async (req, res) => {
     res.render("info")
